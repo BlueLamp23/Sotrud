@@ -11,7 +11,7 @@ import (
 	"github.com/BlueLamp23/Sotrud/backend/internal/repository"
 )
 
-// dateLayout — формат дат в базе
+// dateLayout: формат дат в базе
 const dateLayout = "2006-01-02"
 
 // Держит три репозитория: свой + два для проверок существования
@@ -21,7 +21,7 @@ type AppointmentService struct {
 	positionRepo    *repository.PositionRepo
 }
 
-// NewAppointmentService — конструктор
+// NewAppointmentService: конструктор
 func NewAppointmentService(
 	appointmentRepo *repository.AppointmentRepo,
 	employeeRepo *repository.EmployeeRepo,
@@ -40,12 +40,12 @@ func parseDate(s string) (time.Time, error) {
 	return time.Parse(dateLayout, s)
 }
 
-// Assign — назначить сотрудника на должность.
-//  1. Нормализовать дату (trim), проверить формат YYYY-MM-DD.
-//  2. Проверить, что сотрудник существует (иначе → ErrNotFound → 404).
-//  3. Проверить, что должность существует и активна.
-//  4. Проверить, что у сотрудника нет активного назначения.
-//  5. Создать назначение.
+// Assign: назначить сотрудника на должность.
+// 1. Нормализовать дату (trim), проверить формат YYYY-MM-DD.
+// 2. Проверить, что сотрудник существует (иначе → ErrNotFound → 404).
+// 3. Проверить, что должность существует и активна.
+// 4. Проверить, что у сотрудника нет активного назначения.
+// 5. Создать назначение.
 func (s *AppointmentService) Assign(ctx context.Context, employeeID, positionID int64, startDate string) (int64, error) {
 	// 1. Дата.
 	startDate = strings.TrimSpace(startDate)
@@ -68,7 +68,7 @@ func (s *AppointmentService) Assign(ctx context.Context, employeeID, positionID 
 		return 0, ErrValidation
 	}
 
-	// 4. одно активное назначение.
+	// 4, одно активное назначение.
 	// err == nil → активное уже есть → ErrAlreadyAssigned
 	// err == ErrNotFound  → активного нет, идём дальше
 	_, err = s.appointmentRepo.GetActiveByEmployee(ctx, employeeID)
@@ -83,12 +83,12 @@ func (s *AppointmentService) Assign(ctx context.Context, employeeID, positionID 
 	return s.appointmentRepo.Create(ctx, employeeID, positionID, startDate)
 }
 
-// Unassign — снять сотрудника с должности.
-//  1. Нормализовать дату (trim), проверить формат.
-//  2. Найти активное назначение сотрудника. Если его нет → ErrNotFound → 404
-//  3. Проверить, что endDate >= startDate найденного назначения.
-//     (Иначе нарушится CHECK из init.sql, и SQLite вернёт непонятную ошибку.)
-//  4. Закрыть назначение.
+// Unassign: снять сотрудника с должности.
+// 1. Нормализовать дату (trim), проверить формат.
+// 2. Найти активное назначение сотрудника. Если его нет → ErrNotFound → 404
+// 3. Проверить, что endDate >= startDate найденного назначения.
+// (Иначе нарушится CHECK из init.sql, и SQLite вернёт непонятную ошибку.)
+// 4. Закрыть назначение.
 func (s *AppointmentService) Unassign(ctx context.Context, employeeID int64, endDate string) error {
 	// 1. Дата.
 	endDate = strings.TrimSpace(endDate)
@@ -119,8 +119,8 @@ func (s *AppointmentService) Unassign(ctx context.Context, employeeID int64, end
 	return s.appointmentRepo.Close(ctx, active.ID, endDate)
 }
 
-// History — история назначений сотрудника.
-// Правил нет: проброс в репозиторий. Если сотрудник не существует — вернётся пустой список - не ошибка
+// History: история назначений сотрудника.
+// Правил нет: проброс в репозиторий. Если сотрудник не существует, вернётся пустой список - не ошибка
 func (s *AppointmentService) History(ctx context.Context, employeeID int64) ([]model.AppointmentWithPosition, error) {
 	return s.appointmentRepo.HistoryByEmployee(ctx, employeeID)
 }

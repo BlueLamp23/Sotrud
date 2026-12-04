@@ -20,7 +20,7 @@ func NewPositionHandler(svc *service.PositionService) *PositionHandler {
 
 // GET
 
-// List — отдать все должности.
+// List: отдать все должности.
 // Тело запроса не нужно, параметров нет.
 func (h *PositionHandler) List(w http.ResponseWriter, r *http.Request) {
 	list, err := h.svc.List(r.Context())
@@ -33,13 +33,13 @@ func (h *PositionHandler) List(w http.ResponseWriter, r *http.Request) {
 
 // POST
 
-// positionRequest — тело для создания и обновления
+// positionRequest: тело для создания и обновления
 type positionRequest struct {
 	Title    string `json:"title"`
 	IsActive bool   `json:"is_active"`
 }
 
-// Create — создать должность.
+// Create: создать должность.
 func (h *PositionHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req positionRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -58,7 +58,7 @@ func (h *PositionHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 // PUT
 
-// Update — изменить должность.
+// Update: изменить должность.
 func (h *PositionHandler) Update(w http.ResponseWriter, r *http.Request) {
 	// 1. Разобрать id из URL.
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
@@ -85,8 +85,8 @@ func (h *PositionHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 // DELETE
 
-// Delete — удалить должность.
-// Если на должности есть сотрудники — сервис вернёт ErrPositionInUse, потом 409
+// Delete: удалить должность.
+// Если на должности есть сотрудники, сервис вернёт ErrPositionInUse, потом 409
 func (h *PositionHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {

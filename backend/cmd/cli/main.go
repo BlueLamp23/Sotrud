@@ -1,9 +1,9 @@
 package main
 
 // Запуск из папки backend
-//   go run ./cmd/cli
+// go run ./cmd/cli
 // сначала выполнить
-//   chcp 65001
+// chcp 65001
 
 import (
 	"bufio"
@@ -19,17 +19,17 @@ import (
 	"github.com/BlueLamp23/Sotrud/backend/internal/service"
 )
 
-// reader — один на всю программу. Читает строки из stdin.
+// reader: один на всю программу. Читает строки из stdin.
 var reader = bufio.NewReader(os.Stdin)
 
-// readLine — прочитать строку, обрезать \r\n и пробелы.
+// readLine: прочитать строку, обрезать \r\n и пробелы.
 func readLine(prompt string) string {
 	fmt.Print(prompt)
 	s, _ := reader.ReadString('\n')
 	return strings.TrimSpace(s)
 }
 
-// readInt — прочитать число. Если ввели не число — вернёт 0.
+// readInt: прочитать число. Если ввели не число, вернёт 0.
 func readInt(prompt string) int64 {
 	s := readLine(prompt)
 	n, err := strconv.ParseInt(s, 10, 64)
@@ -39,8 +39,8 @@ func readInt(prompt string) int64 {
 	return n
 }
 
-// positionTitle — название текущей должности для вывода.
-// Если должности нет (нет активного назначения) — "(нет)".
+// positionTitle: название текущей должности для вывода.
+// Если должности нет (нет активного назначения). "(нет)".
 func positionTitle(title *string) string {
 	if title == nil || *title == "" {
 		return "(нет)"
@@ -49,7 +49,7 @@ func positionTitle(title *string) string {
 }
 
 func main() {
-	// Настройки и база — как в сервере.
+	// Настройки и база, как в сервере.
 	cfg := config.Load()
 	db, err := repository.NewDB(cfg.DSN())
 	if err != nil {
@@ -57,7 +57,7 @@ func main() {
 	}
 	defer db.Close()
 
-	//Репозитории и сервисы — те же, что в main.go сервера.
+	//Репозитории и сервисы, те же, что в main.go сервера.
 	positionRepo := repository.NewPositionRepo(db)
 	employeeRepo := repository.NewEmployeeRepo(db)
 	appointmentRepo := repository.NewAppointmentRepo(db)
@@ -65,6 +65,7 @@ func main() {
 	positionSvc := service.NewPositionService(positionRepo)
 	employeeSvc := service.NewEmployeeService(employeeRepo)
 	appointmentSvc := service.NewAppointmentService(appointmentRepo, employeeRepo, positionRepo)
+	exportSvc := service.NewExportService(appointmentRepo, cfg.ExportDir)
 
 	ctx := context.Background()
 
@@ -82,6 +83,7 @@ func main() {
 		fmt.Println("8. История назначений сотрудника")
 		fmt.Println("9. Удалить должность")
 		fmt.Println("10. Удалить сотрудника")
+		fmt.Println("11. Экспорт данных (JSON, CSV, XML, YAML)")
 		fmt.Println("0. Выход")
 		fmt.Println()
 
@@ -108,6 +110,8 @@ func main() {
 			deletePosition(ctx, positionSvc)
 		case "10":
 			deleteEmployee(ctx, employeeSvc)
+		case "11":
+			exportAll(ctx, exportSvc)
 		case "0":
 			fmt.Println("До встречи.")
 			return
@@ -150,7 +154,7 @@ func searchEmployees(ctx context.Context, svc *service.EmployeeService) {
 		return
 	}
 	for _, e := range list {
-		fmt.Printf("[%d] %s — %s (%s)\n", e.EmployeeID, e.FullName, positionTitle(e.PositionTitle), e.EmployeeStatus)
+		fmt.Printf("[%d] %s, %s (%s)\n", e.EmployeeID, e.FullName, positionTitle(e.PositionTitle), e.EmployeeStatus)
 	}
 }
 
@@ -189,7 +193,7 @@ func addEmployee(ctx context.Context, svc *service.EmployeeService) {
 
 	id, err := svc.Create(ctx, fullName, phone, email, st)
 	if err != nil {
-		// Сюда попадут ErrValidation, ErrEmailTaken — с понятным текстом.
+		// Сюда попадут ErrValidation, ErrEmailTaken, с понятным текстом.
 		fmt.Println("Ошибка:", err)
 		return
 	}
@@ -216,7 +220,7 @@ func assign(ctx context.Context, svc *service.AppointmentService) {
 
 	id, err := svc.Assign(ctx, empID, posID, start)
 	if err != nil {
-		// ErrAlreadyAssigned — «уже есть активное назначение».
+		// ErrAlreadyAssigned. «уже есть активное назначение».
 		fmt.Println("Ошибка:", err)
 		return
 	}
@@ -260,7 +264,7 @@ func history(ctx context.Context, svc *service.AppointmentService) {
 func deletePosition(ctx context.Context, svc *service.PositionService) {
 	id := readInt("ID должности: ")
 	if err := svc.Delete(ctx, id); err != nil {
-		// ErrPositionInUse — «на должности есть сотрудники».
+		// ErrPositionInUse. «на должности есть сотрудники».
 		// Это то же правило, что 409 в HTTP-версии.
 		fmt.Println("Ошибка:", err)
 		return
@@ -275,4 +279,18 @@ func deleteEmployee(ctx context.Context, svc *service.EmployeeService) {
 		return
 	}
 	fmt.Println("Удалено.")
+}
+
+// exportAll: пункт 11: выгрузка в четыре файла (лабораторная работа №5).
+func exportAll(ctx context.Context, svc *service.ExportService) {
+	files, err := svc.WriteAll(ctx)
+	if err != nil {
+		fmt.Println("Ошибка экспорта:", err)
+		return
+	}
+
+	fmt.Println("Файлы созданы в папке", svc.Dir())
+	for _, file := range files {
+		fmt.Printf("  %-12s %6d байт\n", file.Name, file.Size)
+	}
 }

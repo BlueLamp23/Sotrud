@@ -9,7 +9,7 @@ import (
 	"github.com/BlueLamp23/Sotrud/backend/internal/service"
 )
 
-// EmployeeHandler — «приёмщик сотрудников».
+// EmployeeHandler. «приёмщик сотрудников».
 type EmployeeHandler struct {
 	svc *service.EmployeeService
 }
@@ -20,14 +20,14 @@ func NewEmployeeHandler(svc *service.EmployeeService) *EmployeeHandler {
 
 // GET
 
-// List — список сотрудников с текущими должностями.
+// List: список сотрудников с текущими должностями.
 func (h *EmployeeHandler) List(w http.ResponseWriter, r *http.Request) {
 	// r.URL.Query() парсит часть URL после "?" в map[string][]string.
-	// .Get("search") — берёт первое значение или "" если нет.
+	// .Get("search"), берёт первое значение или "" если нет.
 	search := r.URL.Query().Get("search")
 	status := r.URL.Query().Get("status")
 
-	// position_id — необязательный фильтр по текущей должности.
+	// position_id: необязательный фильтр по текущей должности.
 	// Пустая строка или мусор -> 0 (значит «не фильтровать»).
 	var positionID int64
 	if raw := r.URL.Query().Get("position_id"); raw != "" {
@@ -47,7 +47,7 @@ func (h *EmployeeHandler) List(w http.ResponseWriter, r *http.Request) {
 
 // -GET
 
-// Get — один сотрудник по id.
+// Get: один сотрудник по id.
 func (h *EmployeeHandler) Get(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
@@ -65,7 +65,7 @@ func (h *EmployeeHandler) Get(w http.ResponseWriter, r *http.Request) {
 }
 
 // POST
-// employeeRequest — тело для создания/обновления.
+// employeeRequest: тело для создания/обновления.
 // Все поля строки, потому что phone и email могут быть NULL,
 // Сервис сам решит, писать ли NULL в базу.
 type employeeRequest struct {
@@ -75,7 +75,7 @@ type employeeRequest struct {
 	Status   string `json:"status"`
 }
 
-// Create — создать сотрудника.
+// Create: создать сотрудника.
 func (h *EmployeeHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req employeeRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -93,7 +93,7 @@ func (h *EmployeeHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 // UT
-// Update — изменить сотрудника.
+// Update: изменить сотрудника.
 func (h *EmployeeHandler) Update(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
@@ -117,7 +117,7 @@ func (h *EmployeeHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 // DELETE
 
-// Delete — удалить сотрудника.
+// Delete: удалить сотрудника.
 // В init.sql ON DELETE CASCADE: назначения удалятся вместе с ним.
 func (h *EmployeeHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)

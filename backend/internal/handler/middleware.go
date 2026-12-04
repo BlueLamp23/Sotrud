@@ -1,9 +1,9 @@
 package handler
 
-// Middleware — «обёртки» вокруг HTTP-handler'ов.
+// Middleware. «обёртки» вокруг HTTP-handler'ов.
 // Каждая обёртка: http.Handler → http.Handler.
 // Это позволяет цеплять их друг за друга:
-//   Recoverer(Logger(CORS(router)))
+// Recoverer(Logger(CORS(router)))
 // Запрос проходит через каждую по очереди.
 
 import (
@@ -24,7 +24,7 @@ import (
 //	Access-Control-Allow-Methods - какие HTTP-методы
 //	Access-Control-Allow-Headers - какие заголовки
 //
-// OPTIONS — preflight-запрос.
+// OPTIONS. preflight-запрос.
 func CORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*") // * = любой origin
@@ -85,15 +85,15 @@ func Recoverer(next http.Handler) http.Handler {
 
 // RequireAuth
 
-// contextKey — свой тип для ключей в context.
+// contextKey: свой тип для ключей в context.
 // Нельзя использовать обычную строку: два пакета могут положить по ключу "user" разные вещи и перезаписать друг друга.
 type contextKey string
 
 const userContextKey contextKey = "user"
 
 // RequireAuth проверяет токен в заголовке Authorization.
-// Если токена нет / он неверный — 401 Unauthorized.
-// Если есть — кладём пользователя в context и пускаем дальше.
+// Если токена нет / он неверный. 401 Unauthorized.
+// Если есть, кладём пользователя в context и пускаем дальше.
 func RequireAuth(authSvc *service.AuthService) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -144,7 +144,7 @@ func RequireRole(role string) func(http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			user := UserFromContext(r.Context())
 			if user == nil {
-				// RequireAuth не сработал — это баг конфигурации роутера.
+				// RequireAuth не сработал, это баг конфигурации роутера.
 				http.Error(w, `{"error":"unauthorized"}`,
 					http.StatusUnauthorized)
 				return

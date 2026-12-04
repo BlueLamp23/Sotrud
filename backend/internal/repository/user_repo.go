@@ -11,7 +11,7 @@ import (
 	"github.com/BlueLamp23/Sotrud/backend/internal/model"
 )
 
-// UserRepo — кладовщик для users.
+// UserRepo: кладовщик для users.
 type UserRepo struct {
 	db *sql.DB
 }
@@ -21,7 +21,7 @@ func NewUserRepo(db *sql.DB) *UserRepo {
 }
 
 // Create вставляет нового пользователя и возвращает id.
-// passwordHash — уже готовый хеш (его считает service/auth.go).
+// passwordHash: уже готовый хеш (его считает service/auth.go).
 // Репозиторий НЕ хеширует
 func (r *UserRepo) Create(ctx context.Context, login, passwordHash, role string) (int64, error) {
 	res, err := r.db.ExecContext(ctx,

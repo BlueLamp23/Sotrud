@@ -1,55 +1,37 @@
 package main
 
-// Точка входа сервера
-// config → db → repos → services → handlers → router → ListenAndServe
+// Точка входа для запуска из исходников: go run ./cmd/server
+// Статика берётся с диска (frontend/dist), а если её нет, из вшитой копии.
+// Если файла базы нет, она создаётся по вшитой схеме (database/init.sql).
 
 import (
 	"log"
-	"net/http"
 
+	"github.com/BlueLamp23/Sotrud/backend/internal/app"
 	"github.com/BlueLamp23/Sotrud/backend/internal/config"
-	"github.com/BlueLamp23/Sotrud/backend/internal/handler"
-	"github.com/BlueLamp23/Sotrud/backend/internal/repository"
-	"github.com/BlueLamp23/Sotrud/backend/internal/service"
+	"github.com/BlueLamp23/Sotrud/backend/internal/seed"
+	"github.com/BlueLamp23/Sotrud/backend/internal/web"
 )
 
 func main() {
-	//  Настройки
 	cfg := config.Load()
-	log.Printf("Config: DB=%s, Port=%s", cfg.DBPath, cfg.Port)
-	db, err := repository.NewDB(cfg.DSN())
-	if err != nil {
-		log.Fatalf("cannot open db: %v", err)
+	log.Printf("Config: DB=%s, Port=%s, Export=%s, Static=%s",
+		cfg.DBPath, cfg.Port, cfg.ExportDir, cfg.StaticDir)
+
+	if created, err := seed.Ensure(cfg); err != nil {
+		log.Fatalf("cannot create db: %v", err)
+	} else if created {
+		log.Println("DB created from embedded schema")
 	}
-	defer db.Close()
-	log.Println("DB connected")
 
-	// Репозитории
-	// Каждый получает db — единственную зависимость.
-	userRepo := repository.NewUserRepo(db)
-	positionRepo := repository.NewPositionRepo(db)
-	employeeRepo := repository.NewEmployeeRepo(db)
-	appointmentRepo := repository.NewAppointmentRepo(db)
+	opts := app.Options{StaticDir: cfg.StaticDir}
 
-	//  Сервисы
-	authSvc := service.NewAuthService(userRepo)
-	positionSvc := service.NewPositionService(positionRepo)
-	employeeSvc := service.NewEmployeeService(employeeRepo)
-	appointmentSvc := service.NewAppointmentService(appointmentRepo, employeeRepo, positionRepo)
+	// Если вшитый фронтенд есть, используем его как запасной источник.
+	if embedded := web.FS(); embedded != nil {
+		opts.StaticFS = embedded
+	}
 
-	// HandlerЫ
-	authH := handler.NewAuthHandler(authSvc)
-	positionH := handler.NewPositionHandler(positionSvc)
-	employeeH := handler.NewEmployeeHandler(employeeSvc)
-	appointmentH := handler.NewAppointmentHandler(appointmentSvc)
-
-	// Роутер
-	router := handler.NewRouter(authH, positionH, employeeH, appointmentH, authSvc)
-
-	// Сервер
-	addr := ":" + cfg.Port
-	log.Printf("Server started: http://localhost:%s", cfg.Port)
-	if err := http.ListenAndServe(addr, router); err != nil {
+	if err := app.Run(cfg, opts); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }

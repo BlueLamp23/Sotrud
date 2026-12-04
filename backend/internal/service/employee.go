@@ -1,6 +1,6 @@
 package service
 
-// Правила для сотрудников. SQL — в employee_repo.go, здесь — проверки.
+// Правила для сотрудников. SQL, в employee_repo.go, здесь, проверки.
 import (
 	"context"
 	"strings"
@@ -16,17 +16,17 @@ const (
 	StatusFired   = "Уволен"
 )
 
-// EmployeeService — «начальник по сотрудникам»
+// EmployeeService. «начальник по сотрудникам»
 type EmployeeService struct {
 	repo *repository.EmployeeRepo
 }
 
-// NewEmployeeService — конструктор
+// NewEmployeeService: конструктор
 func NewEmployeeService(repo *repository.EmployeeRepo) *EmployeeService {
 	return &EmployeeService{repo: repo}
 }
 
-// validate — ТОЛЬКО проверка, без нормализации.
+// validate. ТОЛЬКО проверка, без нормализации.
 func (s *EmployeeService) validate(ctx context.Context, fullName, email, status string) error {
 	if fullName == "" {
 		return ErrValidation
@@ -39,7 +39,7 @@ func (s *EmployeeService) validate(ctx context.Context, fullName, email, status 
 		return ErrInvalidStatus
 	}
 
-	// Email: если задан — должен содержать @.
+	// Email: если задан, должен содержать @.
 	if email != "" && !strings.Contains(email, "@") {
 		return ErrValidation
 	}
@@ -47,7 +47,7 @@ func (s *EmployeeService) validate(ctx context.Context, fullName, email, status 
 	return nil
 }
 
-// Create — добавить сотрудника.
+// Create: добавить сотрудника.
 // Порядок: нормализовать → проверить → проверить уникальность → вставить.
 func (s *EmployeeService) Create(ctx context.Context, fullName, phone, email, status string) (int64, error) {
 	// 1. Нормализация: убираем пробелы по краям.
@@ -76,9 +76,9 @@ func (s *EmployeeService) Create(ctx context.Context, fullName, phone, email, st
 	return s.repo.Create(ctx, fullName, phone, email, status)
 }
 
-// List — список сотрудников с текущей должностью.
-// Правил нет: search/status/positionID — просто параметры фильтра.
-// Если status задан, но невалидный — отсеиваем.
+// List: список сотрудников с текущей должностью.
+// Правил нет: search/status/positionID, просто параметры фильтра.
+// Если status задан, но невалидный, отсеиваем.
 func (s *EmployeeService) List(ctx context.Context, search, status string, positionID int64) ([]model.EmployeeWithPosition, error) {
 	search = strings.TrimSpace(search)
 	status = strings.TrimSpace(status)
@@ -90,12 +90,12 @@ func (s *EmployeeService) List(ctx context.Context, search, status string, posit
 	return s.repo.List(ctx, search, status, positionID)
 }
 
-// Get — один сотрудник по id
+// Get: один сотрудник по id
 func (s *EmployeeService) Get(ctx context.Context, id int64) (*model.Employee, error) {
 	return s.repo.GetByID(ctx, id)
 }
 
-// Update — изменить сотрудника.
+// Update: изменить сотрудника.
 // email может остаться прежним.
 func (s *EmployeeService) Update(ctx context.Context, id int64, fullName, phone, email, status string) error {
 	// 1. Нормализация.
@@ -109,17 +109,17 @@ func (s *EmployeeService) Update(ctx context.Context, id int64, fullName, phone,
 		return err
 	}
 
-	// 3. Уникальность email — только если он ИЗМЕНИЛСЯ.
-	// Если тот же email, что у этого же сотрудника, — это не нарушение.
+	// 3. Уникальность email, только если он ИЗМЕНИЛСЯ.
+	// Если тот же email, что у этого же сотрудника,, это не нарушение.
 	if email != "" {
 		current, err := s.repo.GetByID(ctx, id)
 		if err != nil {
-			// Сюда попадёт repository.ErrNotFound, если id не существует —
+			// Сюда попадёт repository.ErrNotFound, если id не существует.
 			// пробрасываем наверх, handler отдаст 404.
 			return err
 		}
 
-		// Email изменился — проверяем, не занят ли он другим.
+		// Email изменился, проверяем, не занят ли он другим.
 		// current.Email == nil значит, что у сотрудника email не был заполнен.
 		if current.Email == nil || *current.Email != email {
 			exists, err := s.repo.ExistsByEmail(ctx, email)
@@ -136,7 +136,7 @@ func (s *EmployeeService) Update(ctx context.Context, id int64, fullName, phone,
 	return s.repo.Update(ctx, id, fullName, phone, email, status)
 }
 
-// Delete — удалить сотрудника.
+// Delete: удалить сотрудника.
 // Правил нет: ON DELETE CASCADE в init.sql удалит его назначения.
 func (s *EmployeeService) Delete(ctx context.Context, id int64) error {
 	return s.repo.Delete(ctx, id)

@@ -12,7 +12,7 @@ import (
 	"github.com/BlueLamp23/Sotrud/backend/internal/model"
 )
 
-// EmployeeRepo — кладовщик для employees.
+// EmployeeRepo: кладовщик для employees.
 type EmployeeRepo struct {
 	db *sql.DB
 }
@@ -23,7 +23,7 @@ func NewEmployeeRepo(db *sql.DB) *EmployeeRepo {
 
 // optionalString превращает string в sql.NullString:
 // пустая строка -> NULL (в базу), непустая -> значение.
-// Нужно, потому что phone и email в init.sql — nullable.
+// Нужно, потому что phone и email в init.sql. nullable.
 func optionalString(s string) sql.NullString {
 	if s == "" {
 		return sql.NullString{Valid: false} // будет записано как NULL
@@ -43,7 +43,7 @@ func (r *EmployeeRepo) Create(ctx context.Context, fullName, phone, email, statu
 	return res.LastInsertId()
 }
 
-// GetByID возвращает одного сотрудника (без должности — она в List).
+// GetByID возвращает одного сотрудника (без должности, она в List).
 func (r *EmployeeRepo) GetByID(ctx context.Context, id int64) (*model.Employee, error) {
 	row := r.db.QueryRowContext(ctx,
 		"SELECT id, full_name, phone, email, status FROM employees WHERE id = ?", id)
@@ -63,25 +63,28 @@ func (r *EmployeeRepo) GetByID(ctx context.Context, id int64) (*model.Employee, 
 	return &e, nil
 }
 
-// List — главный метод: список сотрудников с текущей должностью.
+// List: главный метод: список сотрудников с текущей должностью.
 // Параметры фильтрации:
 //
-//	search     — подстрока ФИО (если пусто — не фильтруем)
-//	status     — 'Работает' / 'Уволен' (если пусто — все)
-//	positionID — id должности (0 — не фильтруем)
+//	search: подстрока ФИО (если пусто, не фильтруем)
+//	status. 'Работает' / 'Уволен' (если пусто, все)
+//	positionID. id должности (0, не фильтруем)
 //
 // Логика SQL:
 //
 //	FROM employees e
-//	LEFT JOIN appointments a  — берём назначения сотрудника
-//	    ON a.employee_id = e.id AND a.end_date IS NULL  <- только АКТИВНОЕ
-//	LEFT JOIN positions p     — название должности
-//	    ON p.id = a.position_id
+//	LEFT JOIN appointments a, берём назначения сотрудника
 //
-// LEFT JOIN, а не INNER — чтобы сотрудник БЕЗ назначения тоже попал в список.
+// ON a.employee_id = e.id AND a.end_date IS NULL  <- только АКТИВНОЕ
+//
+//	LEFT JOIN positions p, название должности
+//
+// ON p.id = a.position_id
+//
+// LEFT JOIN, а не INNER, чтобы сотрудник БЕЗ назначения тоже попал в список.
 func (r *EmployeeRepo) List(ctx context.Context, search, status string, positionID int64) ([]model.EmployeeWithPosition, error) {
-	// Собираем WHERE динамически: если search пустой — не добавляем условие.
-	// placeholder'ы ? — чтобы не было SQL-инъекции.
+	// Собираем WHERE динамически: если search пустой, не добавляем условие.
+	// placeholder'ы ?, чтобы не было SQL-инъекции.
 	query := `
 		SELECT
 			e.id,
@@ -153,7 +156,7 @@ func (r *EmployeeRepo) Update(ctx context.Context, id int64, fullName, phone, em
 }
 
 // Delete удаляет сотрудника.
-// В init.sql на appointments.employee_id стоит ON DELETE CASCADE —
+// В init.sql на appointments.employee_id стоит ON DELETE CASCADE.
 // значит, вместе с сотрудником удалятся все его назначения. Это по ТЗ.
 func (r *EmployeeRepo) Delete(ctx context.Context, id int64) error {
 	res, err := r.db.ExecContext(ctx, "DELETE FROM employees WHERE id = ?", id)
@@ -170,7 +173,7 @@ func (r *EmployeeRepo) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-// ExistsByEmail — есть ли уже сотрудник с таким email.
+// ExistsByEmail: есть ли уже сотрудник с таким email.
 // Нужно сервису: «email должен быть уникальным».
 // Пустой email не считаем (у нескольких сотрудников может не быть email).
 func (r *EmployeeRepo) ExistsByEmail(ctx context.Context, email string) (bool, error) {

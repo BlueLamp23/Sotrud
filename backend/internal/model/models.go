@@ -56,6 +56,23 @@ type AppointmentWithPosition struct {
 	EndDate       *string `json:"end_date,omitempty"`
 }
 
+// AppointmentExport - строка выгрузки (лабораторная работа №5).
+// Главная таблица. appointments, к ней присоединены сотрудник и должность.
+// Из этих полей собираются data.json / data.csv / data.xml / data.yaml.
+type AppointmentExport struct {
+	ID         int64
+	StartDate  string
+	EndDate    *string
+	EmployeeID int64
+	FullName   string
+	Phone      *string
+	Email      *string
+	Status     string
+	PositionID int64
+	Title      string
+	IsActive   bool
+}
+
 // nullToStringPtr превращает значение из базы в *string:
 // NULL или пустая строка -> nil (в JSON поля не будет), иначе указатель на строку.
 func nullToStringPtr(s sql.NullString) *string {

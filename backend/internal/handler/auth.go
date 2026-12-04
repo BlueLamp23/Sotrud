@@ -10,7 +10,7 @@ import (
 	"github.com/BlueLamp23/Sotrud/backend/internal/service"
 )
 
-// AuthHandler — «приёмщик входа».
+// AuthHandler. «приёмщик входа».
 type AuthHandler struct {
 	svc *service.AuthService
 }
@@ -24,7 +24,7 @@ type loginRequest struct {
 	Password string `json:"password"`
 }
 
-// Login — POST /api/login (публичный).
+// Login. POST /api/login (публичный).
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var req loginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -41,7 +41,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"token": token})
 }
 
-// Logout — POST /api/logout (защищённый).
+// Logout. POST /api/logout (защищённый).
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	header := r.Header.Get("Authorization")
 	parts := strings.SplitN(header, " ", 2)
@@ -51,13 +51,30 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// Me. GET /api/me (защищённый).
+// Возвращает данные текущего пользователя: логин и роль.
+// Нужен фронтенду, чтобы после перезагрузки страницы восстановить сессию
+// и скрыть действия, недоступные роли (кнопки админа менеджеру не показываются).
+func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
+	user := UserFromContext(r.Context())
+	if user == nil {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]string{
+		"login": user.Login,
+		"role":  user.Role,
+	})
+}
+
 type createUserRequest struct {
 	Login    string `json:"login"`
 	Password string `json:"password"`
 	Role     string `json:"role"`
 }
 
-// CreateUser — POST /api/register (защищённый, только admin).
+// CreateUser. POST /api/register (защищённый, только admin).
 func (h *AuthHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	var req createUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

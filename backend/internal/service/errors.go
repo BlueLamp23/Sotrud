@@ -1,20 +1,20 @@
 package service
 
-// Все ошибки уровня «правило нарушено» — в одном месте.
+// Все ошибки уровня «правило нарушено», в одном месте.
 // Handler превращает их в HTTP-коды:
-//   ErrValidation         → 400 Bad Request
-//   ErrPositionInUse      → 409 Conflict
-//   ErrEmailTaken         → 409 Conflict
-//   ErrAlreadyAssigned    → 409 Conflict
-//   ErrLoginTaken         → 409 Conflict
-//   ErrInvalidCredentials → 401 Unauthorized
-//   ErrInvalidStatus      → 400 Bad Request
-//   repository.ErrNotFound → 404 Not Found (объявлена в repository, не здесь)
+// ErrValidation         → 400 Bad Request
+// ErrPositionInUse      → 409 Conflict
+// ErrEmailTaken         → 409 Conflict
+// ErrAlreadyAssigned    → 409 Conflict
+// ErrLoginTaken         → 409 Conflict
+// ErrInvalidCredentials → 401 Unauthorized
+// ErrInvalidStatus      → 400 Bad Request
+// repository.ErrNotFound → 404 Not Found (объявлена в repository, не здесь)
 
 import "errors" //ну понятно
 
 var (
-	// ErrValidation — общая ошибка «пользователь ввёл что-то не то».
+	// ErrValidation: общая ошибка «пользователь ввёл что-то не то».
 	// Используется во всех сервисах, поэтому объявлена здесь, а не в каждом файле.
 	ErrValidation = errors.New("validation error")
 

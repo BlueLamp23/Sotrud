@@ -16,7 +16,7 @@ import (
 //
 //	один раз для всех репозиториев.
 
-// Хранит внутри указатель на базу — через него делает все запросы.
+// Хранит внутри указатель на базу, через него делает все запросы.
 type PositionRepo struct {
 	db *sql.DB
 }
@@ -27,7 +27,7 @@ func NewPositionRepo(db *sql.DB) *PositionRepo {
 }
 
 // Create вставляет должность и возвращает её новый id.
-// isActive передаём как bool — в SQLite переводим в 0/1.
+// isActive передаём как bool, в SQLite переводим в 0/1.
 func (r *PositionRepo) Create(ctx context.Context, title string, isActive bool) (int64, error) {
 	// bool -> int 0/1: в SQLite bool не хранится, только INTEGER.
 	active := 0
@@ -75,7 +75,7 @@ func (r *PositionRepo) GetByID(ctx context.Context, id int64) (*model.Position, 
 // List возвращает все должности, отсортированные по названию.
 // Для списка в интерфейсе.
 func (r *PositionRepo) List(ctx context.Context) ([]model.Position, error) {
-	// QueryContext — запрос, возвращающий много строк.
+	// QueryContext: запрос, возвращающий много строк.
 	rows, err := r.db.QueryContext(ctx,
 		"SELECT id, title, is_active FROM positions ORDER BY title")
 	if err != nil {
@@ -113,7 +113,7 @@ func (r *PositionRepo) Update(ctx context.Context, id int64, title string, isAct
 		return fmt.Errorf("update position: %w", err)
 	}
 
-	// RowsAffected — сколько строк реально изменилось.
+	// RowsAffected: сколько строк реально изменилось.
 	n, err := res.RowsAffected()
 	if err != nil {
 		return fmt.Errorf("update position rows: %w", err)

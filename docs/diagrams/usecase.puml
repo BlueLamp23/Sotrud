@@ -1,0 +1,49 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam dpi 300
+
+actor "Гость" as Guest
+actor "Администратор" as Admin
+actor "Менеджер" as Manager
+
+rectangle "Система учёта сотрудников и должностей" {
+  usecase "Войти в систему" as UC_Login
+  usecase "Выйти из системы" as UC_Logout
+  usecase "Добавить сотрудника" as UC_AddEmp
+  usecase "Изменить сотрудника" as UC_EditEmp
+  usecase "Удалить сотрудника" as UC_DelEmp
+  usecase "Поиск и просмотр сотрудников" as UC_Search
+  usecase "Добавить должность" as UC_AddPos
+  usecase "Изменить должность" as UC_EditPos
+  usecase "Удалить должность" as UC_DelPos
+  usecase "Назначить на должность" as UC_Assign
+  usecase "Снять с должности" as UC_Unassign
+  usecase "Экспорт данных\n(JSON, CSV, XML, YAML)" as UC_Export
+  usecase "Создать учётную запись" as UC_CreateUser
+}
+
+Guest --> UC_Login
+
+Admin --> UC_Login
+Admin --> UC_Logout
+Admin --> UC_AddEmp
+Admin --> UC_EditEmp
+Admin --> UC_DelEmp
+Admin --> UC_Search
+Admin --> UC_AddPos
+Admin --> UC_EditPos
+Admin --> UC_DelPos
+Admin --> UC_Assign
+Admin --> UC_Unassign
+Admin --> UC_Export
+Admin --> UC_CreateUser
+
+Manager --> UC_Login
+Manager --> UC_Logout
+Manager --> UC_Search
+Manager --> UC_Export
+@enduml

@@ -22,7 +22,7 @@ type AuthService struct {
 	tokens map[string]*model.User
 }
 
-// NewAuthService — конструктор
+// NewAuthService: конструктор
 func NewAuthService(userRepo *repository.UserRepo) *AuthService {
 	return &AuthService{
 		userRepo: userRepo,
@@ -30,14 +30,14 @@ func NewAuthService(userRepo *repository.UserRepo) *AuthService {
 	}
 }
 
-// hashPassword — SHA-256 от пароля, в hex
+// hashPassword. SHA-256 от пароля, в hex
 // sha256.Sum256 возвращает [32]byte, hex.EncodeToString делает из неё строку
 func hashPassword(password string) string {
 	sum := sha256.Sum256([]byte(password))
 	return hex.EncodeToString(sum[:])
 }
 
-// generateToken — случайная 32-байтная строка в hex (64 символа)
+// generateToken: случайная 32-байтная строка в hex (64 символа)
 func generateToken() (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
@@ -46,12 +46,12 @@ func generateToken() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-// Login — вход. Проверяет пароль и выдаёт токен.
+// Login: вход. Проверяет пароль и выдаёт токен.
 //
 // Принцип:
-//   - находим пользователя по логину;
-//   - хешируем введённый пароль SHA-256;
-//   - сравниваем с password_hash из базы.
+// - находим пользователя по логину;
+// - хешируем введённый пароль SHA-256;
+// - сравниваем с password_hash из базы.
 //
 // Ошибка ErrInvalidCredentials одинаковая для «нет такого логина» и «неверный пароль». Это скрывает, какие логины существуют.
 func (s *AuthService) Login(ctx context.Context, login, password string) (string, error) {
@@ -86,7 +86,7 @@ func (s *AuthService) Login(ctx context.Context, login, password string) (string
 	return token, nil
 }
 
-// Logout — «выйти». Удаляет токен из памяти.
+// Logout. «выйти». Удаляет токен из памяти.
 // Если токена не было не ошибка (delete безопасен для отсутствующего ключа).
 func (s *AuthService) Logout(token string) {
 	s.mu.Lock()
@@ -107,7 +107,7 @@ func (s *AuthService) UserByToken(ctx context.Context, token string) (*model.Use
 	return user, nil
 }
 
-// CreateUser — создать нового пользователя.
+// CreateUser: создать нового пользователя.
 // Вызывается ТОЛЬКО из админского endpoint'а
 // Пароль хешируется SHA-256 и сохраняется в этом виде.
 func (s *AuthService) CreateUser(ctx context.Context, login, password, role string) error {

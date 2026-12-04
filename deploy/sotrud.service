@@ -1,0 +1,33 @@
+[Unit]
+Description=Sotrud - uchyot sotrudnikov i dolzhnostey (Go + Vue + SQLite)
+Documentation=https://github.com/BlueLamp23/Sotrud
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sotrud
+Group=sotrud
+
+# Рабочая папка важна: относительные пути по умолчанию считаются от неё.
+# Здесь заданы абсолютные пути через переменные окружения, поэтому
+# WorkingDirectory можно оставить любой.
+WorkingDirectory=/opt/sotrud
+Environment=PORT=8080
+Environment=DB_PATH=/opt/sotrud/database/lab1.db
+Environment=EXPORT_DIR=/opt/sotrud/out
+Environment=STATIC_DIR=/opt/sotrud/frontend/dist
+
+ExecStart=/opt/sotrud/sotrud-server
+
+Restart=on-failure
+RestartSec=3
+
+# Минимальные ограничения прав
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

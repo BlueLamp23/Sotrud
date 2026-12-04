@@ -1,9 +1,9 @@
 package handler
 
 // Помощники для всех handler'ов:
-//   writeJSON  — отдать JSON с кодом
-//   writeError  — отдать {"error": "..."} с кодом
-//   writeServiceError — перевести ошибку сервиса в HTTP-код
+// writeJSON: отдать JSON с кодом
+// writeError: отдать {"error": "..."} с кодом
+// writeServiceError: перевести ошибку сервиса в HTTP-код
 
 import (
 	"encoding/json"
@@ -15,7 +15,7 @@ import (
 	"github.com/BlueLamp23/Sotrud/backend/internal/service"
 )
 
-// writeJSON — единая точка для ответов с данными.
+// writeJSON: единая точка для ответов с данными.
 // Ставит Content-Type, код, кодирует data в JSON.
 func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -27,7 +27,7 @@ func writeJSON(w http.ResponseWriter, status int, data any) {
 	}
 }
 
-// writeError — единая точка для ошибок.
+// writeError: единая точка для ошибок.
 // Формат: {"error": "сообщение"}
 func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"error": message})
